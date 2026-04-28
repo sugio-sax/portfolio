@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ryotaro sugiura — portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300;400;500;700&family=Space+Mono:wght@400;700&family=Noto+Serif+JP:wght@200;400;700&family=Noto+Sans+JP:wght@200;300;400;500;700&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #06101e; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(207,231,255,.2); border-radius: 3px; }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ─────────────────────────────
+// DATA
+// ─────────────────────────────
+const PROFILE = {
+  name_en: 'ryotaro sugiura',
+  name_ja: '杉浦 亮太郎',
+  tagline_en: 'Designing possibilities.',
+  tagline_ja: '可能性をデザインする。',
+  bio_ja: `エンジニアとして、ビデオグラファーとして、そしてサックス奏者として。
+仕組みをつくる仕事と、瞬間を切り取る仕事を行き来しながら、
+吹奏楽団も運営しています。青が好き。`,
+  bio_en: `Engineer × videographer × saxophonist. Building systems by day, capturing moments by night, running a wind ensemble in between.`,
+};
+
+const CAREER = [
+  { y: '2024 — now', role: 'IT Engineer',               org: '— (現職)',        loc: 'JP', tag: 'eng'   },
+  { y: '2022 — now', role: 'Videographer',               org: 'freelance',        loc: 'JP', tag: 'video' },
+  { y: '2020 — now', role: 'Wind ensemble · organizer',  org: '吹奏楽団 (主宰)', loc: 'JP', tag: 'music' },
+  { y: '2018 — now', role: 'Saxophonist',                org: 'alto / tenor sax', loc: 'JP', tag: 'music' },
+];
+
+const SKILLS = [
+  {
+    cat: 'engineering', icon: '◇',
+    items: [
+      { name: 'TypeScript / React', level: 5 },
+      { name: 'Node.js',            level: 4 },
+      { name: 'Python',             level: 4 },
+      { name: 'Cloud / AWS',        level: 3 },
+      { name: 'SQL / DB design',    level: 4 },
+      { name: 'Git / DevOps',       level: 4 },
+    ],
+  },
+  {
+    cat: 'video', icon: '◯',
+    items: [
+      { name: 'Premiere Pro',   level: 5 },
+      { name: 'After Effects',  level: 4 },
+      { name: 'DaVinci Resolve',level: 3 },
+      { name: 'Cinematography', level: 4 },
+      { name: 'Color grading',  level: 3 },
+      { name: 'Sound design',   level: 3 },
+    ],
+  },
+  {
+    cat: 'music', icon: '△',
+    items: [
+      { name: 'Alto saxophone',      level: 5 },
+      { name: 'Tenor saxophone',     level: 4 },
+      { name: 'Ensemble direction',  level: 4 },
+      { name: 'Arrangement',         level: 3 },
+    ],
+  },
+];
+
+const ACTIVITY_PHOTOS = [
+  { id: 'p1', tone: 'cyan',   caption_en: 'wind ensemble · live', caption_ja: '吹奏楽団・ライブ',  tag: 'music' },
+  { id: 'p2', tone: 'cobalt', caption_en: 'saxophone solo',       caption_ja: 'サックスソロ',      tag: 'music' },
+  { id: 'p3', tone: 'ink',    caption_en: 'on set · videography', caption_ja: '撮影現場',          tag: 'video' },
+  { id: 'p4', tone: 'cyan',   caption_en: 'rehearsal',            caption_ja: 'リハーサル',        tag: 'music' },
+  { id: 'p5', tone: 'dusty',  caption_en: 'editing room',         caption_ja: '編集室',            tag: 'video' },
+  { id: 'p6', tone: 'cobalt', caption_en: 'engineering desk',     caption_ja: 'エンジニアリング',  tag: 'eng'   },
+];
+
+const TAG_COLORS = { eng: '#5fc7ff', video: '#7d9fff', music: '#5ee7ff' };
+
+const SNS = [{
+  label: 'Instagram', handle: '@ryotaro',
+  href: 'https://www.instagram.com/', note: '日々の活動・サックス・撮影の断片',
+  accent: '#ff7ad4',
+}];
+
+// ─────────────────────────────
+// PALETTES
+// ─────────────────────────────
+const PALETTES = {
+  dusty:  { a: [42,58,92],   b: [110,140,200], c: [212,224,240], accent: [240,180,130] },
+  ink:    { a: [8,16,32],    b: [40,80,150],   c: [150,200,240], accent: [255,240,200] },
+  cobalt: { a: [16,30,80],   b: [60,100,220],  c: [200,220,255], accent: [255,120,200] },
+  cyan:   { a: [6,12,28],    b: [20,80,140],   c: [120,230,240], accent: [255,80,200]  },
+};
+
+// ─────────────────────────────
+// HeroSurface — water canvas
+// ─────────────────────────────
+function HeroSurface({ intensity = 0.6, mode = 'liquid', monochrome = false, palette }) {
+  const ref = React.useRef(null);
+  const iRef = React.useRef(intensity);
+  const mRef = React.useRef(mode);
+  const monoRef = React.useRef(monochrome);
+  const palRef = React.useRef(palette);
+  React.useEffect(() => { iRef.current = intensity; },   [intensity]);
+  React.useEffect(() => { mRef.current = mode; },        [mode]);
+  React.useEffect(() => { monoRef.current = monochrome; },[monochrome]);
+  React.useEffect(() => { palRef.current = palette; },   [palette]);
+
+  React.useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf = 0, t0 = performance.now();
+
+    const W = 360, H = 220;
+    const buf = document.createElement('canvas');
+    buf.width = W; buf.height = H;
+    const bctx = buf.getContext('2d');
+    const img = bctx.createImageData(W, H);
+
+    const hash = (x, y) => { const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return s - Math.floor(s); };
+    const smooth = (a, b, t) => a + (b - a) * (t * t * (3 - 2 * t));
+    const noise = (x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      return smooth(smooth(hash(xi,yi), hash(xi+1,yi), xf), smooth(hash(xi,yi+1), hash(xi+1,yi+1), xf), yf);
+    };
+
+    const fit = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(canvas);
+
+    const draw = () => {
+      const t = (performance.now() - t0) * 0.001;
+      const I = iRef.current, M = mRef.current;
+      const MONO = monoRef.current;
+      const PAL = palRef.current || { a:[10,20,50], b:[70,110,220], c:[120,200,240], accent:[200,120,255] };
+      const data = img.data;
+      const speed = 0.15 + I * 0.9, dist = 0.4 + I * 2.4;
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const u = x / W, v = y / H;
+          let n;
+          if (M === 'liquid') {
+            const wx = u*3 + noise(u*4 + t*speed, v*4)*dist;
+            const wy = v*3 + noise(u*4, v*4 + t*speed*0.8)*dist;
+            n = (noise(wx + t*0.1, wy) + noise(wx*2, wy*2 - t*0.3)*0.5) / 1.5;
+          } else if (M === 'rings') {
+            const cx = 0.5 + Math.sin(t*0.3)*0.1, cy = 0.5 + Math.cos(t*0.4)*0.1;
+            const d = Math.sqrt((u-cx)**2 + ((v-cy)*0.6)**2);
+            n = (0.5 + 0.5*Math.sin(d*(12+I*30) - t*(1+I*4)))*0.7 + noise(u*6+t*0.5, v*6)*0.3;
+          } else if (M === 'mesh') {
+            const a = Math.sin(u*4+t*0.7)*Math.cos(v*3-t*0.5);
+            n = 0.5 + 0.5*(a*0.6 + Math.sin((u+v)*5+t)*0.5*0.4) + noise(u*3+t*0.2,v*3)*0.2*I;
+          } else {
+            n = Math.pow((noise(u*2+t*0.1,v*2) + noise(u*5-t*0.3,v*5+t*0.2))*0.5, 1.4 - I*0.6);
+          }
+
+          let r, g, b;
+          if (MONO) {
+            r = g = b = Math.floor(20 + Math.max(0,Math.min(1,n)) * 235);
+          } else {
+            const [c1,c2,mix] = n<0.5 ? [PAL.a,PAL.b,n*2] : [PAL.b,PAL.c,(n-0.5)*2];
+            r = c1[0]+(c2[0]-c1[0])*mix; g = c1[1]+(c2[1]-c1[1])*mix; b = c1[2]+(c2[2]-c1[2])*mix;
+            const acc = Math.max(0, n-0.86)*7*I;
+            r += (PAL.accent[0]-r)*acc; g += (PAL.accent[1]-g)*acc; b += (PAL.accent[2]-b)*acc;
+          }
+          const idx = (y*W+x)*4;
+          data[idx]=r; data[idx+1]=g; data[idx+2]=b; data[idx+3]=255;
+        }
+      }
+      bctx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
+  return <canvas ref={ref} style={{ width: '100%', height: '100%', display: 'block' }} />;
+}
+
+// ─────────────────────────────
+// PhotoPlaceholder
+// ─────────────────────────────
+function PhotoPlaceholder({ id, ratio = '4 / 5', tone = 'dusty', label }) {
+  const pal = PALETTES[tone] || PALETTES.dusty;
+  const deg = 135 + (parseInt(id.replace('p',''), 10) || 0) * 23;
+  const [a, b, c] = [pal.a, pal.b, pal.c].map(x => `rgb(${x.join(',')})`);
+  return (
+    <div style={{ aspectRatio: ratio, width: '100%', background: `linear-gradient(${deg}deg,${a} 0%,${b} 60%,${c} 100%)`, position: 'relative', overflow: 'hidden' }}>
+      <svg width="100%" height="100%" style={{ position:'absolute',inset:0,mixBlendMode:'overlay',opacity:0.35 }}>
+        <filter id={`n-${id}`}><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" /></filter>
+        <rect width="100%" height="100%" filter={`url(#n-${id})`} />
+      </svg>
+      <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'flex-end',justifyContent:'space-between',padding:'12px 14px',color:'rgba(255,255,255,0.85)',fontFamily:'"JetBrains Mono",monospace',fontSize:10,letterSpacing:'0.08em',textTransform:'uppercase' }}>
+        <span style={{ opacity:0.7 }}>plate · {id}</span>
+        <span style={{ opacity:0.7 }}>{label||'no image'}</span>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────
+// SectionHeader
+// ─────────────────────────────
+function SectionHeader({ num, en, ja }) {
+  return (
+    <div style={{ display:'flex',alignItems:'baseline',gap:20,marginBottom:60,paddingBottom:16,borderBottom:'1px solid rgba(207,231,255,.2)' }}>
+      <span style={{ fontSize:11,color:'#5fc7ff',opacity:0.7,letterSpacing:'0.2em' }}>┌─ {num}</span>
+      <span style={{ fontSize:14,color:'#eaf6ff',fontWeight:500,letterSpacing:'0.25em' }}>{en}</span>
+      <span style={{ fontSize:12,color:'#5fc7ff',opacity:0.6,fontFamily:'"Noto Serif JP",serif',letterSpacing:'0.3em' }}>· {ja}</span>
+      <span style={{ flex:1,height:1,background:'rgba(207,231,255,.15)',alignSelf:'center' }} />
+    </div>
+  );
+}
+
+// ─────────────────────────────
+// ProfileSection
+// ─────────────────────────────
+function ProfileSection({ intensity }) {
+  return (
+    <section id="profile" style={{ padding:'120px 48px',borderBottom:'1px solid rgba(207,231,255,.15)',position:'relative' }}>
+      <SectionHeader num="01" en="PROFILE" ja="プロフィール" />
+      <div style={{ display:'grid',gridTemplateColumns:'360px 1fr',gap:64,alignItems:'start',maxWidth:1100 }}>
+
+        {/* portrait */}
+        <div style={{ position:'relative' }}>
+          <pre style={{ position:'absolute',top:-22,left:0,right:0,margin:0,fontSize:10,color:'#5fc7ff',opacity:0.55,display:'flex',justifyContent:'space-between',fontFamily:'inherit' }}>
+            <span>┌── PORTRAIT ──</span><span>·· 320×400 ··┐</span>
+          </pre>
+          <div style={{ position:'relative',border:'1px solid rgba(95,199,255,0.5)',background:'linear-gradient(135deg,#0c2240 0%,#051226 100%)',aspectRatio:'4/5',overflow:'hidden' }}>
+            <div style={{ position:'absolute',inset:0,opacity:0.45 }}>
+              <HeroSurface intensity={intensity * 0.8} mode="liquid" palette={PALETTES.cyan} />
+            </div>
+            <div style={{ position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center' }}>
+              <svg viewBox="0 0 200 250" width="60%" style={{ opacity:0.85 }}>
+                <circle cx="100" cy="90" r="38" fill="none" stroke="#cfe7ff" strokeWidth="1.2" />
+                <circle cx="100" cy="90" r="38" fill="rgba(95,199,255,0.12)" />
+                <path d="M40 230 Q40 165 100 155 Q160 165 160 230" fill="none" stroke="#cfe7ff" strokeWidth="1.2" />
+                <path d="M40 230 Q40 165 100 155 Q160 165 160 230" fill="rgba(95,199,255,0.08)" />
+                <path d="M125 180 Q150 175 152 200 Q150 230 130 235" fill="none" stroke="#5ee7ff" strokeWidth="1" opacity="0.85" />
+                <circle cx="130" cy="237" r="6" fill="none" stroke="#5ee7ff" strokeWidth="1" opacity="0.85" />
+                {Array.from({ length: 30 }).map((_,i) => (
+                  <circle key={i} cx={20+(i*13)%180} cy={20+Math.floor((i*13)/180)*30} r="0.6" fill="#5fc7ff" opacity={0.5} />
+                ))}
+              </svg>
+            </div>
+            {[{top:0,left:0,rot:0},{top:0,right:0,rot:90},{bottom:0,right:0,rot:180},{bottom:0,left:0,rot:270}].map((c,i) => (
+              <svg key={i} width="14" height="14" style={{ position:'absolute',...c,transform:`rotate(${c.rot}deg)` }}>
+                <path d="M0 0 L14 0 L14 1 L1 1 L1 14 L0 14 Z" fill="#5fc7ff" />
+              </svg>
+            ))}
+            <div style={{ position:'absolute',bottom:8,left:10,fontSize:9,letterSpacing:'0.15em',color:'#cfe7ff',opacity:0.7 }}>ID · RS · 0001</div>
+            <div style={{ position:'absolute',top:8,right:10,fontSize:9,letterSpacing:'0.15em',color:'#5ee7ff',opacity:0.85 }}>● live</div>
+          </div>
+          <pre style={{ margin:'6px 0 0',fontSize:10,color:'#5fc7ff',opacity:0.55,display:'flex',justifyContent:'space-between',fontFamily:'inherit' }}>
+            <span>└──</span><span>(replace with photo)</span><span>──┘</span>
+          </pre>
+        </div>
+
+        {/* name + meta */}
+        <div>
+          <div style={{ marginBottom:32 }}>
+            <div style={{ fontFamily:'"Noto Serif JP",serif',fontWeight:200,fontSize:'clamp(32px,4.4vw,56px)',lineHeight:1.1,color:'#eaf6ff',letterSpacing:'0.06em',marginBottom:8 }}>
+              杉浦 亮太郎
+            </div>
+            <div style={{ fontSize:'clamp(18px,2.2vw,26px)',fontWeight:700,color:'#5fc7ff',letterSpacing:'-0.01em' }}>
+              ryotaro sugiura<span style={{ opacity:0.5,fontWeight:200,marginLeft:8 }}>/ aka. blue</span>
+            </div>
+          </div>
+          <div style={{ display:'flex',flexWrap:'wrap',gap:8,marginBottom:32 }}>
+            {[
+              { l:'IT Engineer',              t:'eng'   },
+              { l:'Videographer',             t:'video' },
+              { l:'Saxophonist',              t:'music' },
+              { l:'Wind ensemble · organizer',t:'music' },
+            ].map(r => (
+              <span key={r.l} style={{ fontSize:11,letterSpacing:'0.1em',textTransform:'uppercase',padding:'6px 12px',border:`1px solid ${TAG_COLORS[r.t]}55`,color:TAG_COLORS[r.t],background:`${TAG_COLORS[r.t]}10` }}>{r.l}</span>
+            ))}
+          </div>
+          <p style={{ fontFamily:'"Noto Serif JP",serif',fontWeight:200,fontSize:20,lineHeight:1.85,margin:'0 0 24px',color:'#eaf6ff' }}>
+            {PROFILE.bio_ja}
+          </p>
+          <p style={{ fontSize:12,opacity:0.65,lineHeight:1.8,margin:'0 0 32px',maxWidth:600 }}>
+            {PROFILE.bio_en}
+          </p>
+          <pre style={{ margin:0,fontSize:11,opacity:0.7,fontFamily:'inherit',color:'#cfe7ff',display:'grid',gridTemplateColumns:'1fr 1fr',gap:'4px 32px',maxWidth:560 }}>
+            <span>├ name      杉浦 亮太郎</span>
+            <span>├ romaji    ryotaro sugiura</span>
+            <span>├ pronoun   he / 彼</span>
+            <span>├ based     Japan</span>
+            <span>├ instr.    alto / tenor sax</span>
+            <span>├ stack     ts · react · node · py</span>
+            <span>├ video     premiere · ae · resolve</span>
+            <span>└ color     blue · #5fc7ff</span>
+          </pre>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────
+// CareerSection
+// ─────────────────────────────
+function CareerSection() {
+  return (
+    <section id="career" style={{ padding:'120px 48px',borderBottom:'1px solid rgba(207,231,255,.15)' }}>
+      <SectionHeader num="02" en="CAREER" ja="経歴" />
+      <div style={{ maxWidth:980 }}>
+        {CAREER.map((e,i) => (
+          <div key={i} style={{ display:'grid',gridTemplateColumns:'180px 24px 1fr 80px',padding:'22px 0',borderTop:i===0?'1px solid rgba(207,231,255,.2)':'none',borderBottom:'1px solid rgba(207,231,255,.2)',alignItems:'baseline',gap:16 }}>
+            <span style={{ color:'#5fc7ff',fontVariantNumeric:'tabular-nums',fontSize:12,letterSpacing:'0.05em' }}>{e.y}</span>
+            <span style={{ color:TAG_COLORS[e.tag]||'#5fc7ff' }}>├</span>
+            <div>
+              <div style={{ fontSize:18,marginBottom:4,color:'#eaf6ff' }}>{e.role}</div>
+              <div style={{ fontSize:11,opacity:0.65 }}>{e.org} <span style={{ opacity:0.6 }}>· {e.loc}</span></div>
+            </div>
+            <span style={{ fontSize:9,letterSpacing:'0.2em',textTransform:'uppercase',color:TAG_COLORS[e.tag],textAlign:'right',border:`1px solid ${TAG_COLORS[e.tag]}55`,padding:'3px 8px',background:`${TAG_COLORS[e.tag]}10` }}>{e.tag}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────
+// SkillsSection
+// ─────────────────────────────
+function SkillsSection() {
+  return (
+    <section id="skills" style={{ padding:'120px 48px',borderBottom:'1px solid rgba(207,231,255,.15)' }}>
+      <SectionHeader num="03" en="SKILLS" ja="スキル" />
+      <div style={{ display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:32,maxWidth:1100 }}>
+        {SKILLS.map(cat => {
+          const tagKey = cat.cat === 'engineering' ? 'eng' : cat.cat;
+          const col = TAG_COLORS[tagKey];
+          return (
+            <div key={cat.cat} style={{ border:'1px solid rgba(207,231,255,.15)',background:'rgba(95,199,255,0.03)',padding:24 }}>
+              <div style={{ display:'flex',alignItems:'center',gap:10,marginBottom:24,paddingBottom:16,borderBottom:'1px dashed rgba(207,231,255,.2)' }}>
+                <span style={{ fontSize:22,color:col,fontFamily:'inherit' }}>{cat.icon}</span>
+                <div>
+                  <div style={{ fontSize:11,letterSpacing:'0.2em',textTransform:'uppercase',color:col }}>{cat.cat}</div>
+                  <div style={{ fontSize:10,opacity:0.5,marginTop:2 }}>
+                    {cat.cat==='engineering'&&'building systems'}
+                    {cat.cat==='video'&&'capturing moments'}
+                    {cat.cat==='music'&&'making sound'}
+                  </div>
+                </div>
+              </div>
+              <ul style={{ listStyle:'none',padding:0,margin:0,display:'flex',flexDirection:'column',gap:14 }}>
+                {cat.items.map(s => (
+                  <li key={s.name}>
+                    <div style={{ display:'flex',justifyContent:'space-between',alignItems:'baseline',fontSize:12,marginBottom:4 }}>
+                      <span style={{ color:'#eaf6ff' }}>{s.name}</span>
+                      <span style={{ fontSize:10,opacity:0.5,fontVariantNumeric:'tabular-nums' }}>{s.level}/5</span>
+                    </div>
+                    <div style={{ display:'flex',gap:3 }}>
+                      {Array.from({length:5}).map((_,i) => (
+                        <span key={i} style={{ flex:1,height:4,background:i<s.level?col:'rgba(207,231,255,0.12)',opacity:i<s.level?(0.5+(i/5)*0.5):1 }} />
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────
+// ActivitySection
+// ─────────────────────────────
+function ActivitySection() {
+  const layouts = [
+    { col:'span 5',  ratio:'4 / 5'    },
+    { col:'span 7',  ratio:'16 / 10'  },
+    { col:'span 4',  ratio:'1 / 1'    },
+    { col:'span 4',  ratio:'1 / 1'    },
+    { col:'span 4',  ratio:'1 / 1'    },
+    { col:'span 12', ratio:'21 / 9'   },
+  ];
+  return (
+    <section id="activity" style={{ padding:'120px 48px' }}>
+      <SectionHeader num="04" en="ACTIVITY" ja="活動の記録" />
+      <div style={{ fontSize:11,opacity:0.55,marginBottom:32,letterSpacing:'0.1em' }}>
+        $ ls -la ./photos · {ACTIVITY_PHOTOS.length} entries · placeholders pending real shots
+      </div>
+      <div style={{ display:'grid',gridTemplateColumns:'repeat(12,1fr)',gap:12 }}>
+        {ACTIVITY_PHOTOS.map((p,i) => {
+          const L = layouts[i] || layouts[0];
+          return (
+            <figure key={p.id} style={{ gridColumn:L.col,margin:0,position:'relative',border:'1px solid rgba(207,231,255,.15)',transition:'border-color .2s' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = TAG_COLORS[p.tag]; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(207,231,255,.15)'; }}>
+              <PhotoPlaceholder id={p.id} ratio={L.ratio} tone={p.tone} label={p.tag} />
+              <figcaption style={{ position:'absolute',bottom:0,left:0,right:0,padding:'10px 12px',background:'linear-gradient(0deg,rgba(6,16,30,0.85),transparent)',color:'#cfe7ff',display:'flex',justifyContent:'space-between',alignItems:'baseline',fontSize:11 }}>
+                <span>
+                  <span style={{ color:'#eaf6ff' }}>{p.caption_en}</span>
+                  <span style={{ opacity:0.6,marginLeft:8 }}>{p.caption_ja}</span>
+                </span>
+                <span style={{ fontSize:9,letterSpacing:'0.2em',textTransform:'uppercase',color:TAG_COLORS[p.tag] }}>#{p.tag}</span>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────
+// ContactSection
+// ─────────────────────────────
+function FormField({ label, ja, value, onChange, type = 'text', multiline, placeholder }) {
+  const [focus, setFocus] = React.useState(false);
+  const Tag = multiline ? 'textarea' : 'input';
+  return (
+    <label style={{ display:'flex',flexDirection:'column',gap:6 }}>
+      <span style={{ display:'flex',justifyContent:'space-between',alignItems:'baseline',fontSize:10,letterSpacing:'0.2em',textTransform:'uppercase',color:focus?'#5fc7ff':'rgba(207,231,255,.7)',transition:'color .15s' }}>
+        <span>▸ {label}</span>
+        <span style={{ opacity:0.6,textTransform:'none',letterSpacing:'0.1em',fontFamily:'"Noto Serif JP",serif',fontSize:11 }}>{ja}</span>
+      </span>
+      <Tag type={multiline?undefined:type} value={value} onChange={e=>onChange(e.target.value)}
+        onFocus={()=>setFocus(true)} onBlur={()=>setFocus(false)}
+        placeholder={placeholder} rows={multiline?5:undefined}
+        required={label==='email'||label==='message'}
+        style={{ background:'rgba(6,16,30,0.7)',border:'none',borderBottom:`1px solid ${focus?'#5fc7ff':'rgba(207,231,255,.2)'}`,color:'#eaf6ff',fontFamily:'inherit',fontSize:14,padding:'8px 4px',outline:'none',resize:multiline?'vertical':'none',transition:'border-color .15s' }}
+      />
+    </label>
+  );
+}
+
+function InstagramGlyph({ color = '#ff7ad4' }) {
+  return (
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.9" fill={color} stroke="none" />
+    </svg>
+  );
+}
+
+function ContactSection() {
+  const [name, setName] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const [subject, setSubject] = React.useState('');
+  const [body, setBody] = React.useState('');
+  const [sent, setSent] = React.useState(false);
+
+  const onSubmit = e => {
+    e.preventDefault();
+    const to = 'sugi.airsax@gmail.com';
+    const sub = encodeURIComponent(`[folio] ${subject||'Hello'} — from ${name||'anonymous'}`);
+    const txt = encodeURIComponent(`${body}\n\n— from: ${name} <${email}>`);
+    window.location.href = `mailto:${to}?subject=${sub}&body=${txt}`;
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+  };
+
+  return (
+    <section id="contact" style={{ padding:'120px 48px',borderTop:'1px solid rgba(207,231,255,.15)',borderBottom:'1px solid rgba(207,231,255,.15)' }}>
+      <SectionHeader num="05" en="CONTACT" ja="お問い合わせ" />
+      <div style={{ display:'grid',gridTemplateColumns:'1.4fr 1fr',gap:64,maxWidth:1100,alignItems:'start' }}>
+
+        <form onSubmit={onSubmit} style={{ display:'flex',flexDirection:'column',gap:20,padding:28,border:'1px solid rgba(95,199,255,.25)',background:'rgba(95,199,255,0.03)',position:'relative' }}>
+          <pre style={{ position:'absolute',top:-10,left:16,margin:0,padding:'0 8px',background:'#06101e',color:'#5fc7ff',fontSize:10,letterSpacing:'0.2em',fontFamily:'inherit' }}>$ ./compose --to=ryotaro</pre>
+          <FormField label="name"    ja="お名前" value={name}    onChange={setName}    placeholder="your name / お名前" />
+          <FormField label="email"   ja="メール" value={email}   onChange={setEmail}   type="email" placeholder="you@example.com" />
+          <FormField label="subject" ja="件名"   value={subject} onChange={setSubject} placeholder="件名 / subject" />
+          <FormField label="message" ja="本文"   value={body}    onChange={setBody}    multiline placeholder={"お気軽にどうぞ。\nfilm / engineering / music — anything is welcome."} />
+          <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',paddingTop:8,marginTop:4,borderTop:'1px dashed rgba(207,231,255,.15)' }}>
+            <pre style={{ margin:0,fontSize:10,opacity:0.55,fontFamily:'inherit',color:'#5fc7ff' }}>
+              {sent ? '✓ mail.app launched · ありがとうございます' : '※ submit opens your default mail app'}
+            </pre>
+            <button type="submit"
+              style={{ border:'1px solid #5fc7ff',background:'#5fc7ff',color:'#06101e',padding:'10px 20px',cursor:'pointer',fontFamily:'inherit',fontSize:12,fontWeight:700,letterSpacing:'0.15em',textTransform:'uppercase',transition:'background .15s' }}
+              onMouseEnter={e=>{ e.currentTarget.style.background='#7d9fff'; }}
+              onMouseLeave={e=>{ e.currentTarget.style.background='#5fc7ff'; }}>
+              SEND ↗
+            </button>
+          </div>
+        </form>
+
+        <div>
+          <div style={{ fontSize:10,color:'#5fc7ff',letterSpacing:'0.2em',marginBottom:16 }}>┌─ SNS · その他リンク</div>
+          <p style={{ fontSize:12,opacity:0.7,lineHeight:1.8,margin:'0 0 24px' }}>
+            日々の活動・サックス・撮影の断片はInstagramで。気軽にDMでもどうぞ。
+          </p>
+          {SNS.map(s => (
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer"
+              style={{ display:'block',textDecoration:'none',color:'inherit',padding:20,marginBottom:12,border:'1px solid rgba(207,231,255,.2)',background:'rgba(95,199,255,0.03)',transition:'border-color .2s,background .2s,transform .15s' }}
+              onMouseEnter={e=>{ e.currentTarget.style.borderColor=s.accent; e.currentTarget.style.background=`${s.accent}10`; e.currentTarget.style.transform='translateX(-4px)'; }}
+              onMouseLeave={e=>{ e.currentTarget.style.borderColor='rgba(207,231,255,.2)'; e.currentTarget.style.background='rgba(95,199,255,0.03)'; e.currentTarget.style.transform=''; }}>
+              <div style={{ display:'flex',alignItems:'center',gap:14 }}>
+                <InstagramGlyph color={s.accent} />
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:10,letterSpacing:'0.2em',textTransform:'uppercase',color:s.accent,opacity:0.85 }}>{s.label}</div>
+                  <div style={{ fontSize:18,color:'#eaf6ff',marginTop:4 }}>{s.handle}</div>
+                  <div style={{ fontSize:11,opacity:0.6,marginTop:4 }}>{s.note}</div>
+                </div>
+                <span style={{ fontSize:22,color:s.accent,opacity:0.85 }}>↗</span>
+              </div>
+            </a>
+          ))}
+          <pre style={{ margin:'20px 0 0',fontSize:10,opacity:0.5,fontFamily:'inherit',color:'#5fc7ff',lineHeight:1.6 }}>{`└─ more channels coming\n   · twitter / x       (tba)\n   · vimeo / youtube   (tba)`}</pre>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─────────────────────────────
+// PortfolioV3 — root component
+// ─────────────────────────────
+const navA = { color:'inherit', textDecoration:'none' };
+
+function PortfolioV3({ tweaks }) {
+  const T = tweaks || {};
+  const intensity = (T.intensity ?? 60) / 100;
+  const heroMode  = T.heroMode  || 'liquid';
+  const palette   = PALETTES[T.palette || 'cyan'] || PALETTES.cyan;
+
+  const [time, setTime] = React.useState(0);
+  React.useEffect(() => {
+    let raf, t0 = performance.now();
+    const tick = () => { setTime((performance.now()-t0)/1000); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div style={{ width:'100%',background:'#06101e',color:'#cfe7ff',fontFamily:'"JetBrains Mono","Space Mono",ui-monospace,monospace',fontSize:13,lineHeight:1.55 }}>
+
+      {/* status bar */}
+      <div style={{ position:'sticky',top:0,zIndex:10,background:'#06101e',borderBottom:'1px solid rgba(207,231,255,.15)',padding:'8px 20px',display:'flex',justifyContent:'space-between',fontSize:10,letterSpacing:'0.1em',color:'#5fc7ff',fontVariantNumeric:'tabular-nums' }}>
+        <span>~/ryotaro/folio · main * · {time.toFixed(2)}s</span>
+        <span>
+          <a href="#profile" style={navA}>[p]rofile</a>
+          {' · '}
+          <a href="#career"  style={navA}>[c]areer</a>
+          {' · '}
+          <a href="#skills"  style={navA}>[s]kills</a>
+          {' · '}
+          <a href="#activity" style={navA}>[a]ctivity</a>
+          {' · '}
+          <a href="#contact" style={navA}>[m]ail</a>
+        </span>
+        <span>{heroMode}.shader · I={(intensity*100).toFixed(0)}%</span>
+      </div>
+
+      {/* ── HERO ── */}
+      <section style={{ display:'grid',gridTemplateColumns:'1.1fr 1fr',minHeight:720,height:'calc(100vh - 32px)',position:'relative',borderBottom:'1px solid rgba(207,231,255,.15)' }}>
+
+        {/* left — terminal */}
+        <div style={{ padding:'60px 48px',display:'flex',flexDirection:'column',justifyContent:'space-between',borderRight:'1px solid rgba(207,231,255,.15)',position:'relative',overflow:'hidden' }}>
+          <div style={{ fontSize:10,color:'#5fc7ff',opacity:0.8,letterSpacing:'0.15em' }}>
+            <pre style={{ margin:0,fontFamily:'inherit' }}>{`> whoami\n> ryotaro sugiura\n> engineer + videographer + saxophonist\n> 杉浦 亮太郎 · jp`}</pre>
+          </div>
+
+          <div>
+            <div style={{ display:'inline-block',fontSize:10,letterSpacing:'0.3em',textTransform:'uppercase',padding:'4px 10px',border:'1px solid #5fc7ff',color:'#5fc7ff',marginBottom:32 }}>▌ folio · 2026 ▌</div>
+            <h1 style={{ fontFamily:'inherit',fontWeight:200,fontSize:'clamp(36px,5.4vw,80px)',margin:'0 0 24px',lineHeight:0.95,letterSpacing:'-0.03em',color:'#eaf6ff' }}>
+              Designing<br />
+              <span style={{ fontWeight:700,fontStyle:'italic',background:'linear-gradient(90deg,#5fc7ff 0%,#7d9fff 60%,#5ee7ff 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text' }}>possibilities_</span>
+              <span style={{ display:'inline-block',width:12,height:'0.9em',background:'#5fc7ff',marginLeft:4,verticalAlign:'-0.1em',animation:'blink 1s steps(2,end) infinite' }} />
+            </h1>
+            <div style={{ fontFamily:'"Noto Serif JP",serif',fontWeight:200,fontSize:20,opacity:0.85,letterSpacing:'0.4em',marginBottom:24,color:'#cfe7ff' }}>可能性をデザインする。</div>
+            <pre style={{ margin:0,fontFamily:'inherit',fontSize:11,opacity:0.65,lineHeight:1.7,color:'#cfe7ff' }}>{`/**\n * IT engineer · videographer · saxophonist\n * also: organizing a wind ensemble.\n * blue is everywhere — like water, like sound.\n */`}</pre>
+          </div>
+
+          <pre style={{ margin:0,fontSize:9,opacity:0.4,lineHeight:1.2,color:'#5fc7ff' }}>{'▮▮▮▮▮▮▮▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯▯  scroll for the work ↓'}</pre>
+        </div>
+
+        {/* right — water shader */}
+        <div style={{ position:'relative',overflow:'hidden' }}>
+          <HeroSurface intensity={intensity} mode={heroMode} palette={palette} />
+          <div style={{ position:'absolute',inset:0,pointerEvents:'none',background:'repeating-linear-gradient(0deg,rgba(6,16,30,0.18) 0px,rgba(6,16,30,0.18) 1px,transparent 1px,transparent 3px)' }} />
+          <div style={{ position:'absolute',top:16,right:16,fontSize:10,color:'#5fc7ff',opacity:0.85,letterSpacing:'0.1em',textAlign:'right',mixBlendMode:'plus-lighter' }}>
+            <div>SHADER · {heroMode.toUpperCase()}</div>
+            <div>fps : 60.00</div>
+            <div>amp : {intensity.toFixed(2)}</div>
+          </div>
+          <div style={{ position:'absolute',bottom:16,left:16,fontSize:10,color:'#5fc7ff',opacity:0.85,letterSpacing:'0.1em',mixBlendMode:'plus-lighter' }}>
+            <div>○ live · t={time.toFixed(2)}</div>
+          </div>
+          <svg style={{ position:'absolute',inset:0,width:'100%',height:'100%',mixBlendMode:'plus-lighter',opacity:0.55 }}>
+            <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#5fc7ff" strokeWidth="0.5" strokeDasharray="2 4" />
+            <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#5fc7ff" strokeWidth="0.5" strokeDasharray="2 4" />
+            <circle cx="50%" cy="50%" r="40"  stroke="#5fc7ff" strokeWidth="0.5" fill="none" />
+            <circle cx="50%" cy="50%" r="80"  stroke="#5fc7ff" strokeWidth="0.5" fill="none" opacity="0.5" />
+            <circle cx="50%" cy="50%" r="120" stroke="#5fc7ff" strokeWidth="0.5" fill="none" opacity="0.3" />
+          </svg>
+        </div>
+      </section>
+
+      <ProfileSection intensity={intensity} />
+      <CareerSection />
+      <SkillsSection />
+      <ActivitySection />
+      <ContactSection />
+
+      <footer style={{ padding:'40px 48px',display:'flex',justifyContent:'space-between',fontSize:10,opacity:0.5,letterSpacing:'0.15em',borderTop:'1px solid rgba(207,231,255,.15)' }}>
+        <span>EOF · © ryotaro sugiura · 2026</span>
+        <span>folio v0.26 · 04.28.2026</span>
+        <span>~ blue ~</span>
+      </footer>
+    </div>
+  );
+}
+
+// ─────────────────────────────
+// Mount
+// ─────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <PortfolioV3 tweaks={{ intensity: 60, heroMode: 'liquid', palette: 'cyan' }} />
+);
+</script>
+</body>
+</html>
